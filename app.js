@@ -26,6 +26,7 @@ import salonRoutes from "./routes/salonRoutes.js";
 import slotRoutes from "./routes/slotRoutes.js";
 import notificationRoutes from "./routes/notificationRoutes.js";
 import uploadRoutes from "./routes/uploadRoutes.js";
+import paymentRoutes from "./routes/paymentRoutes.js";
 
 import errorHandler from "./middleware/errorhandler.js";
 
@@ -58,6 +59,9 @@ app.use(
 
 app.use(express.json());
 app.use(cookieParser()); // Added this middleware
+
+// Webhook endpoint needs raw body, so register before express.json()
+app.use("/api/payments/webhook", express.raw({ type: "application/json" }));
 
 app.get("/", (req, res) => {
   res.json({
@@ -173,6 +177,7 @@ app.use("/api/services", serviceRoutes);
 app.use("/api/salons", salonRoutes);
 app.use("/api/slots", slotRoutes);
 app.use("/api/notifications", notificationRoutes);
+app.use("/api/payments", paymentRoutes);
 app.use("/api", uploadRoutes);
 
 app.use(errorHandler);

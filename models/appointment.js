@@ -14,14 +14,38 @@ const appointmentSchema = new mongoose.Schema(
       type: String,
       enum: [
         "pending",
+        "pending_payment",
         "accepted",
         "rejected",
         "in-progress",
         "completed",
         "cancelled",
         "no-show",
+        "expired",
       ],
       default: "pending",
+    },
+    // Payment fields
+    paymentStatus: {
+      type: String,
+      enum: ["pending", "paid", "failed", "refunded"],
+      default: "pending",
+    },
+    stripePaymentId: {
+      type: String,
+      default: null,
+    },
+    paymentAmount: {
+      type: Number,
+      default: null,
+    },
+    paidAt: {
+      type: Date,
+      default: null,
+    },
+    paymentExpiresAt: {
+      type: Date,
+      default: null,
     },
     // Links
     customerId: {

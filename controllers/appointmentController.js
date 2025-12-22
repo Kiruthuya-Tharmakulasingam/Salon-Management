@@ -225,12 +225,12 @@ export const createAppointment = asyncHandler(async (req, res) => {
 
   const covers = allSlots.slice(startIndex, startIndex + blocksNeeded);
 
-  // Check for conflicts
+  // Check for conflicts (exclude expired and cancelled bookings)
   const conflict = await Appointment.findOne({
     salonId,
     date: appointmentDate,
     time: { $in: covers },
-    status: { $in: ["pending", "accepted", "in-progress"] },
+    status: { $in: ["pending", "pending_payment", "accepted", "in-progress"] },
   });
   
   if (conflict) {
@@ -242,6 +242,10 @@ export const createAppointment = asyncHandler(async (req, res) => {
 
   const amount = service.price - (service.discount || 0);
 
+  // Set payment expiration to 10 minutes from now
+  const paymentExpiresAt = new Date();
+  paymentExpiresAt.setMinutes(paymentExpiresAt.getMinutes() + 10);
+
   const appointment = await Appointment.create({
     customerId: req.user._id,
     salonId,
@@ -249,7 +253,9 @@ export const createAppointment = asyncHandler(async (req, res) => {
     date: appointmentDate,
     time,
     amount,
-    status: "pending",
+    status: "pending_payment",
+    paymentStatus: "pending",
+    paymentExpiresAt,
     notes: notes || undefined,
   });
 
@@ -369,7 +375,7 @@ export const rescheduleAppointment = asyncHandler(async (req, res) => {
     salonId: appointment.salonId,
     date: newDate,
     time: { $in: covers },
-    status: { $in: ["pending", "accepted", "in-progress"] },
+    status: { $in: ["pending", "pending_payment", "accepted", "in-progress"] },
   });
 
   if (conflict) {
@@ -484,7 +490,7 @@ export const updateAppointmentStatus = asyncHandler(async (req, res) => {
     throw new AppError("Status is required", 400);
   }
 
-  const allowedStatuses = ["pending", "accepted", "rejected", "in-progress", "completed", "cancelled", "no-show"];
+  const allowedStatuses = ["pending", "pending_payment", "accepted", "rejected", "in-progress", "completed", "cancelled", "no-show", "expired"];
   if (!allowedStatuses.includes(status)) {
     throw new AppError(`Invalid status. Allowed values: ${allowedStatuses.join(", ")}`, 400);
   }
