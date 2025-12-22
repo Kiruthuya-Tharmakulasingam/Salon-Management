@@ -72,9 +72,6 @@ app.use(
   })
 );
 
-// Explicit preflight handler for all routes
-app.options("*", cors());
-
 // Webhook endpoint needs raw body, so register BEFORE express.json()
 // This must come before express.json() to preserve raw body for Stripe signature verification
 app.use("/api/payments/webhook", express.raw({ type: "application/json" }));
