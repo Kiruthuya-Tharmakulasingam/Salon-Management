@@ -57,11 +57,12 @@ app.use(
   })
 );
 
-app.use(express.json());
-app.use(cookieParser()); // Added this middleware
-
-// Webhook endpoint needs raw body, so register before express.json()
+// Webhook endpoint needs raw body, so register BEFORE express.json()
+// This must come before express.json() to preserve raw body for Stripe signature verification
 app.use("/api/payments/webhook", express.raw({ type: "application/json" }));
+
+app.use(express.json());
+app.use(cookieParser());
 
 app.get("/", (req, res) => {
   res.json({

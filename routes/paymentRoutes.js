@@ -15,6 +15,7 @@ router.post("/create-intent", authenticate, createPaymentIntent);
 router.post("/confirm", authenticate, confirmPayment);
 
 // Stripe webhook (public, but signature verified in controller)
-router.post("/webhook", express.raw({ type: "application/json" }), handleWebhook);
+// Note: Raw body middleware is registered in app.js before express.json()
+router.post("/webhook", handleWebhook);
 
 export default router;
