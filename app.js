@@ -41,9 +41,11 @@ const allowedOrigins = [
   "https://blendzhub-api.vercel.app",
 ];
 
+// Enhanced CORS configuration
 app.use(
   cors({
     origin: function (origin, callback) {
+      // Allow requests with no origin (like mobile apps, Postman, or server-to-server)
       if (!origin) return callback(null, true);
 
       if (allowedOrigins.includes(origin)) {
@@ -51,11 +53,27 @@ app.use(
       }
 
       console.log("CORS Blocked:", origin);
-      return callback(null, false);
+      return callback(
+        new Error(`Origin ${origin} not allowed by CORS policy`),
+        false
+      );
     },
     credentials: true,
+    methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
+    allowedHeaders: [
+      "Content-Type",
+      "Authorization",
+      "X-Requested-With",
+      "Accept",
+      "Origin",
+    ],
+    exposedHeaders: ["Set-Cookie"],
+    maxAge: 86400, // 24 hours
   })
 );
+
+// Explicit preflight handler for all routes
+app.options("*", cors());
 
 // Webhook endpoint needs raw body, so register BEFORE express.json()
 // This must come before express.json() to preserve raw body for Stripe signature verification
