@@ -27,6 +27,7 @@ import slotRoutes from "./routes/slotRoutes.js";
 import notificationRoutes from "./routes/notificationRoutes.js";
 import uploadRoutes from "./routes/uploadRoutes.js";
 import paymentRoutes from "./routes/paymentRoutes.js";
+import subscriptionRoutes from "./routes/subscriptionRoutes.js";
 
 import errorHandler from "./middleware/errorhandler.js";
 
@@ -194,6 +195,7 @@ app.use("/api/salons", salonRoutes);
 app.use("/api/slots", slotRoutes);
 app.use("/api/notifications", notificationRoutes);
 app.use("/api/payments", paymentRoutes);
+app.use("/api/subscriptions", subscriptionRoutes);
 app.use("/api", uploadRoutes);
 
 app.use(errorHandler);

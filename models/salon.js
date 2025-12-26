@@ -45,6 +45,23 @@ const salonSchema = new mongoose.Schema({
     allowSameDayBooking: { type: Boolean, default: true },
     cancellationHours: { type: Number, default: 24 }, // Hours before appointment for cancellation
   },
+  // Subscription fields
+  subscriptionStatus: {
+    type: String,
+    enum: ["active", "expiring", "expired"],
+    default: "active",
+  },
+  subscriptionExpiresAt: {
+    type: Date,
+    default: () => {
+      const date = new Date();
+      date.setMonth(date.getMonth() + 1);
+      return date;
+    },
+  },
+  lastSubscriptionPaymentDate: {
+    type: Date,
+  },
 }, {
   timestamps: true,
 });

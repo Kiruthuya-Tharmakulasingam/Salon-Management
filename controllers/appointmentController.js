@@ -502,8 +502,16 @@ export const updateAppointmentStatus = asyncHandler(async (req, res) => {
     filter.salonId = req.salon._id;
   }
 
-  const appointment = await Appointment.findOne(filter);
+  const appointment = await Appointment.findOne(filter).populate("salonId");
   if (!appointment) throw new AppError("Appointment not found", 404);
+
+  // Check subscription status if owner is accepting
+  if (req.user.role === "owner" && status === "accepted") {
+    const salon = appointment.salonId;
+    if (salon && salon.subscriptionStatus === "expired") {
+      throw new AppError("Your subscription has expired. Please pay the monthly fee to accept new appointments.", 403);
+    }
+  }
 
   const previousStatus = appointment.status;
   
